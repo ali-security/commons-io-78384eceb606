@@ -134,4 +134,23 @@ public class XmlStreamWriterTest extends TestCase {
     public void testEBCDICEncoding() throws IOException {
         checkXmlWriter("simple text in EBCDIC", "CP1047");
     }
+
+    /**
+     * CVE-2024-47554: an "encoding" pseudo-attribute that is not part of a
+     * well-formed XML declaration is ignored and the default encoding is used.
+     */
+    public void testMaliciousPrologEncodingNotAtStart() throws IOException {
+        StringBuffer sb = new StringBuffer();
+        for (int i = 0; i < 700; i++) {
+            sb.append("<?xml");
+        }
+        sb.append(" encoding=\"ISO-8859-1\"?>\n<text>" + TEXT_UNICODE + "</text>");
+        checkXmlContent(sb.toString(), "UTF-8", null);
+    }
+
+    public void testMultiLinePrologEncoding() throws IOException {
+        String xml = "<?xml\nversion\n=\n\"1.0\"\nencoding\n=\n\"UTF-16\"\n?>\n<text>"
+                + TEXT_UNICODE + "</text>";
+        checkXmlContent(xml, "UTF-16", null);
+    }
 }
